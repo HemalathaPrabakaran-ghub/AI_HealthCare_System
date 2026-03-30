@@ -5,7 +5,7 @@ export default function PatientDashboard() {
   return (
     <div className="animate-fade-in">
       <h1 style={{ fontSize: '2.5rem', marginBottom: '0.25rem', fontWeight: 700 }}>Overview</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: '3rem', fontSize: '1.05rem', fontWeight: 600 }}>Welcome back, Stark.</p>
+      <p style={{ color: 'var(--text-muted)', marginBottom: '3rem', fontSize: '1.05rem', fontWeight: 600 }}>Welcome back, Hema.</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
 

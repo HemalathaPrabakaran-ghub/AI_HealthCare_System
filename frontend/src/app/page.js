@@ -26,7 +26,7 @@ export default function Login() {
             width: '48px', height: '48px', borderRadius: '8px', background: 'var(--primary-blue)', color: 'white',
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem'
           }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           </div>
           <h2 style={{ fontSize: '1.5rem', color: 'var(--primary-dark)' }}>NextGen Healthcare</h2>
           <p style={{ color: 'var(--text-muted)', marginTop: '0.25rem', fontSize: '0.9rem' }}>Secure Health Portal</p>

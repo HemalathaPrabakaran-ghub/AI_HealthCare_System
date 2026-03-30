@@ -13,7 +13,7 @@ export default function PatientLayout({ children }) {
         
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '3rem' }}>
           <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#49CBA4', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           </div>
           <h2 style={{ color: '#1A1A1A', fontSize: '1.35rem', fontWeight: 800 }}>NextGen Health</h2>
         </div>
@@ -56,11 +56,11 @@ export default function PatientLayout({ children }) {
         <header style={{ height: '80px', background: '#FFFFFF', borderBottom: '1px solid #E0E0E0', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 3rem', position: 'sticky', top: 0, zIndex: 90 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <div style={{ textAlign: 'right' }}>
-              <p style={{ fontSize: '0.9rem', fontWeight: 800, color: '#1A1A1A', margin: 0 }}>Surendar M</p>
+              <p style={{ fontSize: '0.9rem', fontWeight: 800, color: '#1A1A1A', margin: 0 }}>Hema</p>
               <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#49CBA4', margin: 0 }}>Premium Patient</p>
             </div>
             <div style={{ width: '45px', height: '45px', borderRadius: '12px', background: 'linear-gradient(135deg, #49CBA4, #31A5F5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 800, fontSize: '1.1rem', boxShadow: '0 4px 12px rgba(73, 203, 164, 0.2)' }}>
-              SM
+              H
             </div>
           </div>
         </header>

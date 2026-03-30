@@ -18,9 +18,9 @@ export default function DoctorDashboard() {
            >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <div style={{ width: '45px', height: '45px', borderRadius: '50%', background: 'var(--primary-blue)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>TS</div>
+                  <div style={{ width: '45px', height: '45px', borderRadius: '50%', background: 'var(--primary-blue)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>H</div>
                   <div>
-                    <p style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--text-main)' }}>10:00 AM - Tony Stark</p>
+                    <p style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--text-main)' }}>10:00 AM - Hema</p>
                     <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600 }}>Neurology Consultation • First Visit</span>
                   </div>
                 </div>
