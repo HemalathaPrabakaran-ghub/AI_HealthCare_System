@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getZohoAccessToken } from '../../zohoAuth';
 
 export async function POST(request) {
   try {
@@ -9,40 +10,43 @@ export async function POST(request) {
     // Clean phone number to ensure it passes as a valid number to Zoho Creator
     // const cleanPhone = Number(data.phone.replace(/[^0-9]/g, ''));
 
-    // Construct the payload matching the Zoho Creator endpoint schema
+    // Construct the payload matching the EXACT API fields in Zoho Creator
     const payload = {
-      obj: {
-        User_Name: data.username,
-        Phone_Number: data.phone,
+      data: {
         Email: data.email,
+        User_Name: data.username,
         User_Password: data.password,
-        User_Type: data.role // "Patient" or "Doctor"
+        User_Type: data.role || "Patient"
       }
     };
 
-    const webhookUrl = 'https://www.zohoapis.com/creator/custom/demo1beingclouds/Create_User?publickey=2tNQR2PbhY4aHO2SEp0D4qbkb';
+    // Fetch dynamic access token
+    const { token: accessToken, domain: apiDomain } = await getZohoAccessToken();
 
-    const response = await fetch(webhookUrl, {
+    // Zoho Creator API v2.1 endpoint for adding a record to a form
+    const workspace = process.env.ZOHO_WORKSPACE || 'demo1beingclouds';
+    const appName = process.env.ZOHO_APP_NAME || 'ai-disease-prediction';
+    const zohoApiUrl = `${apiDomain}/creator/v2.1/data/${workspace}/${appName}/form/User_Credentials`;
+
+    const response = await fetch(zohoApiUrl, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Authorization': `Zoho-oauthtoken ${accessToken}`,
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(payload)
     });
 
-    const text = await response.text();
-    let result = {};
-    try {
-      result = JSON.parse(text);
-    } catch (e) {
-      // Sometimes Creator webhooks return plain text or HTML on errors
-      result = { rawBase: text };
-    }
+    const result = await response.json();
 
-    if (response.ok) {
+    if (response.ok && result.code === 3000) {
       return NextResponse.json({ success: true, data: result });
     } else {
-      return NextResponse.json({ success: false, message: 'Failed to create user in Zoho Creator.', error: result }, { status: response.status });
+      return NextResponse.json({ 
+        success: false, 
+        message: 'Failed to create user in Zoho Creator.', 
+        error: result 
+      }, { status: response.status || 400 });
     }
 
   } catch (error) {

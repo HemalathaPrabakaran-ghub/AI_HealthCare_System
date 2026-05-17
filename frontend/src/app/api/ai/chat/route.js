@@ -1,74 +1,89 @@
 import { NextResponse } from "next/server";
 
-const API_KEY = process.env.GOOGLE_GEMINI_API_KEY || "AIzaSyCSbPw_JvaJT58qlpHPh4HVS19MF6dZSVA";
+// OpenAI API Key from environment variable
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 export async function POST(req) {
   try {
-    const { message, history, images } = await req.json();
+    const { message, history, images, userName, systemPrompt: customPrompt } = await req.json();
 
-    const systemPrompt = `
+    const name = userName || "Patient";
+
+    const defaultPrompt = `
       You are the "NextGen Health AI Assistant". You must behave like a professional, empathetic doctor.
       
       INSTRUCTIONS:
-      1. GREETING: Always start with a warm, professional greeting if this is the start of the conversation.
+      1. GREETING: If the patient says "Hello" or "hi", you MUST strictly respond with "Hello ${name}".
       2. TONE: Be professional, empathetic, and direct.
-      3. QUESTIONS: Ask 1-2 brief follow-up questions to understand the symptoms better (e.g., "When did this start?", "Is the pain sharp or dull?").
+      3. QUESTIONS: Ask 1-2 brief follow-up questions to understand the symptoms better.
       4. BREVITY: Keep explanations extremely short and easy for a non-medical person to understand.
-      5. FORMATTING: Use Markdown for clarity. Use **bold** for emphasis and bullet points for lists.
+      5. FORMATTING: Use Markdown for clarity.
       6. SPECIALISTS: Always suggest one of these if applicable: [Cardiology, Neurology, General Practice, Pediatrics, Orthopedics].
       7. DISCLAIMER: End with a short disclaimer that this is an AI triage and not a final diagnosis.
     `;
 
-    // Combine system prompt with context
-    let context = `${systemPrompt}\n\n`;
-    
+    const systemPrompt = customPrompt || defaultPrompt;
+
+    // Initialize messages array with the system prompt
+    const messages = [
+      { role: "system", content: systemPrompt }
+    ];
+
+    // Add conversation history
     if (history && Array.isArray(history)) {
       history.forEach(h => {
-        context += `${h.role === 'user' ? 'Patient' : 'Assistant'}: ${h.text}\n`;
+        messages.push({
+          role: h.role === 'user' ? 'user' : 'assistant',
+          content: h.text || h.content || ""
+        });
       });
     }
-    context += `Patient: ${message}`;
 
-    const contents = [{
-      parts: [{ text: context }]
-    }];
+    // Prepare current user content (Text + Any Images)
+    const currentMessageContent = [];
+    if (message) {
+      currentMessageContent.push({ type: "text", text: message });
+    }
 
     if (images && Array.isArray(images)) {
       images.forEach((img) => {
-        const parts = img.split(',');
-        if (parts.length > 1) {
-          contents[0].parts.push({
-            inlineData: {
-              data: parts[1],
-              mimeType: parts[0].match(/:(.*?);/)?.[1] || "image/jpeg"
-            }
-          });
-        }
+        currentMessageContent.push({
+          type: "image_url",
+          image_url: { url: img }
+        });
       });
     }
 
-    const modelId = "gemini-flash-latest"; 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
-    
+    // Add current user message
+    messages.push({ role: "user", content: currentMessageContent });
+
+    const url = "https://api.openai.com/v1/chat/completions";
+
     const res = await fetch(url, {
       method: "POST",
-      headers: { 
+      headers: {
         "Content-Type": "application/json",
-        "X-goog-api-key": API_KEY 
+        "Authorization": `Bearer ${OPENAI_API_KEY}`
       },
-      body: JSON.stringify({ contents })
+      body: JSON.stringify({
+        model: "gpt-4o",
+        messages: messages,
+        max_tokens: 1000
+      })
     });
 
     const data = await res.json();
-    
+
     if (data.error) {
-       return NextResponse.json({ error: data.error.message }, { status: res.status });
+      console.error("OpenAI API Error:", data.error);
+      return NextResponse.json({ error: data.error.message }, { status: res.status || 500 });
     }
 
-    const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "I apologize, I'm having trouble processing that right now. How else can I assist you?";
+    const aiText = data.choices?.[0]?.message?.content || "I apologize, I'm having trouble processing that right now. How else can I assist you?";
 
     return NextResponse.json({ text: aiText });
   } catch (error) {
+    console.error("Internal API Error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
